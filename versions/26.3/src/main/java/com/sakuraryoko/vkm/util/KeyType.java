@@ -58,7 +58,7 @@ public enum KeyType
 	    return switch (name)
 	    {
 		    case "key.mouse" -> KeyType.MOUSE;
-		    case "keyboard" -> KeyType.KEYBOARD;
+		    case "key.keyboard" -> KeyType.KEYBOARD;
 		    default -> KeyType.UNKNOWN;
 	    };
     }

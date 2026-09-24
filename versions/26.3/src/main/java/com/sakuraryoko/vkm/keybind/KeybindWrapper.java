@@ -220,7 +220,7 @@ public class KeybindWrapper
         return Component.literal(this.getTranslated());
     }
 
-	public boolean matchesKey(int scanCode, int keyCode)
+	public boolean matchesKey(int scanCode)
 	{
 		if (scanCode == ScanCodes.SCAN_UNKNOWN)
 		{

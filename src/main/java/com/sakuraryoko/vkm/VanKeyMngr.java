@@ -37,11 +37,12 @@ public class VanKeyMngr implements ModInitializer
         InitializationHandler.getInstance().registerInitializationHandler(new InitHandler());
     }
 
-    public static void debugLog(String key, Object... args)
-    {
-        if (Configs.Generic.DEBUG_MESSAGES.getBooleanValue())
-        {
-            LOGGER.info(key, args);
-        }
-    }
+	public static void debugLog(String info, Object... args)
+	{
+		if (Configs.Generic.DEBUG_MESSAGES.getBooleanValue())
+		{
+			final String msg = "[DEBUG] "+info;
+			LOGGER.info(msg, args);
+		}
+	}
 }

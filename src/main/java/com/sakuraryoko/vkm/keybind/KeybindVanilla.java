@@ -168,11 +168,22 @@ public class KeybindVanilla implements IKeybind
         return this.keybind.matchesKey(keyCode, -1) || this.keybind.matchesMouse(keyCode);
     }
 
+    // NOTE:  This does NOT return true for the "Modifier, or Overlay" Keybinds
     private boolean isDebugKey()
     {
         //#if MC >= 1.21.11
+        //$$ if (this.isDebugModifierOrOverlayKey()) { return false; }
+        //$$ return this.keybind.getId().startsWith("key.debug.");
+        //#else
+        return false;
+        //#endif
+    }
+
+    private boolean isDebugModifierOrOverlayKey()
+    {
+        //#if MC >= 1.21.11
         //$$ String id = this.keybind.getId();
-        //$$ return id.startsWith("key.debug.") && !id.equals("key.debug.modifier") && !id.equals("key.debug.overlay");
+        //$$ return id.equals("key.debug.modifier") || id.equals("key.debug.overlay");
         //#else
         return false;
         //#endif
@@ -204,6 +215,19 @@ public class KeybindVanilla implements IKeybind
             {
                 return kbv.keybind.matchesKey(keyCode, -1) || kbv.keybind.matchesMouse(keyCode);
             }
+            else if (this.isDebugKey() && kbv.isDebugModifierOrOverlayKey())
+            {
+                return false;
+            }
+        }
+        // Reduce False positives
+        else if ((this.isDebugKey() || this.isDebugModifierOrOverlayKey()) && other.getKeys().getFirst() != KeyCodes.KEY_F3)
+        {
+            return false;
+        }
+        else if (this.isDebugModifierOrOverlayKey() && other.getKeys().getFirst() == KeyCodes.KEY_F3)
+        {
+            return true;
         }
 
         // Cloned from KeybindMulti to have similar behavior.

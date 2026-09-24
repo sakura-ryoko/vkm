@@ -8,6 +8,7 @@ apply plugin: 'com.replaymod.preprocess'
 //apply plugin: 'me.fallenbreath.yamlang'
 
 repositories {
+	mavenLocal()
 	maven { url = 'https://maven.parchmentmc.org'
 		content { includeGroupAndSubgroups("org.parchmentmc.data") }
 	}

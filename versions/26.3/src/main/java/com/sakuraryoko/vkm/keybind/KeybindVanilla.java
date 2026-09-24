@@ -26,14 +26,7 @@ import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
 
-//#if MC >= 12105
-//#else
-//#endif
-
-import fi.dy.masa.malilib.hotkeys.IHotkeyCallback;
-import fi.dy.masa.malilib.hotkeys.IKeybind;
-import fi.dy.masa.malilib.hotkeys.KeyAction;
-import fi.dy.masa.malilib.hotkeys.KeybindSettings;
+import fi.dy.masa.malilib.hotkeys.*;
 import fi.dy.masa.malilib.util.input.KeyCodes;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import com.sakuraryoko.vkm.util.KeyCodeWrapper;
@@ -155,13 +148,20 @@ public class KeybindVanilla implements IKeybind
     @Override
     public boolean matches(int scanCode)
     {
-        return this.keybind.matchesKey(scanCode, KeyCodes.KEY_UNKNOWN) || this.keybind.matchesMouse(scanCode);
+        return this.keybind.matchesKey(scanCode) || this.keybind.matchesMouse(scanCode);
     }
 
+    // NOTE:  This does NOT return true for the "Modifier, or Overlay" Keybinds
     private boolean isDebugKey()
     {
-        String id = this.keybind.getId();
-        return id.startsWith("key.debug.") && !id.equals("key.debug.modifier") && !id.equals("key.debug.overlay");
+        if (this.isDebugModifierOrOverlayKey()) { return false; }
+        return this.keybind.getId().startsWith("key.debug.");
+    }
+
+    private boolean isDebugModifierOrOverlayKey()
+    {
+        final String id = this.keybind.getId();
+        return id.equals("key.debug.modifier") || id.equals("key.debug.overlay");
     }
 
     @Override
@@ -186,8 +186,21 @@ public class KeybindVanilla implements IKeybind
             // If both are normal keys, or both are debug keys, we can just compare the base key code.
             if (this.isDebugKey() == kbv.isDebugKey())
             {
-                return kbv.keybind.matchesKey(scanCode, KeyCodes.KEY_UNKNOWN) || kbv.keybind.matchesMouse(scanCode);
+                return kbv.keybind.matchesKey(scanCode) || kbv.keybind.matchesMouse(scanCode);
             }
+            else if (this.isDebugKey() && kbv.isDebugModifierOrOverlayKey())
+            {
+                return false;
+            }
+        }
+        // Reduce False positives
+        else if ((this.isDebugKey() || this.isDebugModifierOrOverlayKey()) && other.getKeys().getFirst() != ScanCodes.SCAN_F3)
+        {
+            return false;
+        }
+        else if (this.isDebugModifierOrOverlayKey() && other.getKeys().getFirst() == ScanCodes.SCAN_F3)
+        {
+            return true;
         }
 
         // Cloned from KeybindMulti to have similar behavior.
@@ -313,7 +326,7 @@ public class KeybindVanilla implements IKeybind
     @Override
     public String getDefaultStringValue()
     {
-        return KeyCodes.getNameForKey(this.getDefaultScanCode());
+        return ScanCodes.getNameForScanCode(this.getDefaultScanCode());
     }
 
     @Override
@@ -321,9 +334,9 @@ public class KeybindVanilla implements IKeybind
     {
         String[] split = value.split(",");
 
-		int keyCode = KeyCodes.getKeyCodeFromName(split[0]);
+		int scanCode = ScanCodes.getScanCodeFromName(split[0]);
 
-        this.addKey(keyCode);
+        this.addKey(scanCode);
     }
 
     @Override
@@ -335,7 +348,7 @@ public class KeybindVanilla implements IKeybind
     @Override
     public String getStringValue()
     {
-        String name = KeyCodes.getNameForKey(this.getScanCode());
+        String name = ScanCodes.getNameForScanCode(this.getScanCode());
 
         // For empty Keybinds (-1 keyCode)
         if (name == null)
