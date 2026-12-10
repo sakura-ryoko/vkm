@@ -27,7 +27,6 @@ import javax.annotation.Nullable;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 
-import fi.dy.masa.malilib.util.input.KeyCodes;
 import fi.dy.masa.malilib.util.input.ScanCodes;
 import com.sakuraryoko.vkm.VanKeyMngr;
 import com.sakuraryoko.vkm.config.Configs;
@@ -61,12 +60,6 @@ public class KeybindUtil
     protected static InputConstants.Key getKeyCodeByType(final InputConstants.Type type, final int key)
     {
         return type.map.getOrDefault(key, null);
-    }
-
-    @Nullable
-    public static String getKeycodeName(int keyCode)
-    {
-        return KeyCodes.getNameForKey(keyCode);
     }
 
     @Nullable
